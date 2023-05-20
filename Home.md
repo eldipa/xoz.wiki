@@ -1,8 +1,8 @@
 # XOZ Format
 
-**Author:** Martin Di Paola
-**Status:** Draft
-**Version:** 1
+ - **Author:** Martin Di Paola
+ - **Status:** Draft
+ - **Version:** 1
 
 # Abstract
 
