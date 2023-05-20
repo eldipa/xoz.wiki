@@ -1,8 +1,8 @@
 # XOZ Format
 
- - **Author:** Martin Di Paola
- - **Status:** Draft
- - **Version:** 1
+ - $\color{orange}{\textsf{*Author:}}$* Martin Di Paola
+ - $\color{orange}{\textsf{*Status:}}$* Draft
+ - $\color{orange}{\textsf{*Version:}}$* 1
 
 # Abstract
 
@@ -14,13 +14,13 @@ including strokes, images and other embedded files.
  - Random write access to update in-place the associated data with a
 page.
 
-The present RFC describes the `.xoz` format and
-which modifications to Xournal++ source code are required to integrate
+The present RFC describes the `.xoz` format and which modifications to
+Xournal++ source code are required to integrate
 the new format and which may be delayed for a future version.
 
 # Motivation
 
-Latest version of Xournal++ has `.xopp` as its default (and unique)
+Xournal++ has `.xopp` as its unique
 file format: a text-based XML file compressed with GZip.
 
 The XML format does not support random access for reading nor modifications
@@ -103,66 +103,66 @@ and fonts.
 ## Objects
 
 In this RFC, Xournal++'s strokes, images and texts are globally named
-*objects*.
+$\color{orange}{\textsf{objects}}$.
 
-An *object* has three parts:
+An $\color{orange}{\textsf{object}}$ has three parts:
 
- - a *object descriptor*
- - zero or more *continuations*
- - zero or more *data blocks*
+ - a $\color{orange}{\textsf{object descriptor}}$
+ - zero or more $\color{orange}{\textsf{continuations}}$
+ - zero or more $\color{orange}{\textsf{data blocks}}$
 
-The *object descriptor* is the only required piece of information that
+The $\color{orange}{\textsf{object descriptor}}$ is the only required piece of information that
 describes the object.
 
-For cases where the *descriptor* is not enough or additional metadata
-is added, the *descriptor* can be
-continued or extended with a *continuation*.
+For cases where the $\color{orange}{\textsf{descriptor}}$ is not enough or additional metadata
+is added, the $\color{orange}{\textsf{descriptor}}$ can be
+continued or extended with a $\color{orange}{\textsf{continuation}}$.
 
-*Continuations* always live in the same *stream*
-where its *object descriptor* lives.
+$\color{orange}{\textsf{Continuations}}$ always live in the same $\color{orange}{\textsf{stream}}$
+where its $\color{orange}{\textsf{object descriptor}}$ lives.
 
-An *object* may require much more space that its *descriptor* can offer
-to store its data. This is stored in *data blocks*.
+An $\color{orange}{\textsf{object}}$ may require much more space that its $\color{orange}{\textsf{descriptor}}$ can offer
+to store its data. This is stored in $\color{orange}{\textsf{data blocks}}$.
 
-The *object descriptor* and/or one or more *continuations* will encode
-which blocks belong to the object using *extents*.
+The $\color{orange}{\textsf{object descriptor}}$ and/or one or more $\color{orange}{\textsf{continuations}}$ will encode
+which blocks belong to the object using $\color{orange}{\textsf{extents}}$.
 
 ## Streams
 
-A *stream* is a ordered sequence of *object descriptors* and their
-*continuations*.
+A $\color{orange}{\textsf{stream}}$ is a ordered sequence of $\color{orange}{\textsf{object descriptors}}$ and their
+$\color{orange}{\textsf{continuations}}$.
 
-All the *objects* belongs to one and only one *stream*.
+All the $\color{orange}{\textsf{objects}}$ belongs to one and only one $\color{orange}{\textsf{stream}}$.
 
-A *stream* has two components:
+A $\color{orange}{\textsf{stream}}$ has two components:
 
- - a *stream descriptor*
- - zero or more *data blocks*
+ - a $\color{orange}{\textsf{stream descriptor}}$
+ - zero or more $\color{orange}{\textsf{data blocks}}$
 
-The *data blocks* of a *stream* contains the ordered sequence of
-*object descriptors* and their *continuations*.
+The $\color{orange}{\textsf{data blocks}}$ of a $\color{orange}{\textsf{stream}}$ contains the ordered sequence of
+$\color{orange}{\textsf{object descriptors}}$ and their $\color{orange}{\textsf{continuations}}$.
 
-The implementation is an *append-only* stream:
+The implementation is an $\color{orange}{\textsf{append-only}}$ stream:
 
- - modification of *object descriptors* is allowed if they can be do it
-   *in-place* (without requiring displacements)
- - deletion of *object descriptors* is achieved marking *in-place*
+ - modification of $\color{orange}{\textsf{object descriptors}}$ is allowed if they can be do it
+   $\color{orange}{\textsf{in-place}}$ (without requiring displacements)
+ - deletion of $\color{orange}{\textsf{object descriptors}}$ is achieved marking $\color{orange}{\textsf{in-place}}$
    the deletion (see `struct obj_hdr_t`) or overwriting the
-   *descriptors* with zeros.
- - modifications that cannot be done *in-place* or via *continuations*,
-   the original *descriptor* is replaced with a
+   $\color{orange}{\textsf{descriptors}}$ with zeros.
+ - modifications that cannot be done $\color{orange}{\textsf{in-place}}$ or via $\color{orange}{\textsf{continuations}}$,
+   the original $\color{orange}{\textsf{descriptor}}$ is replaced with a
    `struct desc_moved_downstream_t`
-   and the modified *descriptor* is appended at the end of the *stream*
+   and the modified $\color{orange}{\textsf{descriptor}}$ is appended at the end of the $\color{orange}{\textsf{stream}}$
 
-The library may run a *compaction* if detects that a significant
+The library may run a $\color{orange}{\textsf{compaction}}$ if detects that a significant
 amount of space can be recovered.
 
 # Rationale
 
 ## Object and Stream Descriptors
 
-The reason behind having separated the *descriptor* from the *object*'s
-or *stream*'s main body is because we can store there attributes
+The reason behind having separated the $\color{orange}{\textsf{descriptor}}$ from the $\color{orange}{\textsf{object}}$'s
+or $\color{orange}{\textsf{stream}}$'s main body is because we can store there attributes
 that are likely to be changed.
 
 To mention a few examples:
@@ -170,13 +170,13 @@ To mention a few examples:
  - strokes' and texts' color
  - strokes', texts' and images' position (x and y)
 
-Having them in a *descriptor* allow to do only a *tiny update in-place*
-with the possibility of modifying several *descriptors* of the
-same *stream* all at once (because they would be probably in the
-same *stream*'s *data block*).
+Having them in a $\color{orange}{\textsf{descriptor}}$ allow to do only a $\color{orange}{\textsf{tiny update in-place}}$
+with the possibility of modifying several $\color{orange}{\textsf{descriptors}}$ of the
+same $\color{orange}{\textsf{stream}}$ all at once (because they would be probably in the
+same $\color{orange}{\textsf{stream}}$'s $\color{orange}{\textsf{data block}}$).
 
-If these attributes where in a *data block*, would require an additional
-lookup (from the *descriptor* to the *data block*) and would definitely
+If these attributes where in a $\color{orange}{\textsf{data block}}$, would require an additional
+lookup (from the $\color{orange}{\textsf{descriptor}}$ to the $\color{orange}{\textsf{data block}}$) and would definitely
 require accessing and modifying several blocks.
 
 ## Append-only Streams
@@ -192,65 +192,117 @@ Xournal++ has only a few object types:
 All of them, except text, are of fixed size: once known the size will
 not change.
 
-This allows to allocate the exact count of *data blocks* and *extents*
-required and having the *descriptor* of a fixed size
+This allows to allocate the exact count of $\color{orange}{\textsf{data blocks}}$ and $\color{orange}{\textsf{extents}}$
+required and having the $\color{orange}{\textsf{descriptor}}$ of a fixed size
 (see `struct desc_stroke_t` for an example).
 
 Nothing needs to be expanded so everything can be consecutively written
 without padding and without worrying to reserve some slack space for
 growing.
 
-The library would require to read the entire *stream* once and optionally
-build an *index* for direct random access to each *object descriptor*.
+The library would require to read the entire $\color{orange}{\textsf{stream}}$ once and optionally
+build an $\color{orange}{\textsf{index}}$ for direct random access to each $\color{orange}{\textsf{object descriptor}}$.
 
 And keeping the index updated, where the indexed entries don't move,
 is much simpler.
 
 Such index enables modifications of common attributes like color
-and position to be done *in-place*.
+and position to be done $\color{orange}{\textsf{in-place}}$.
 
 The author believes that most of the changed done by the users
 are mostly creation of new objects and modification such translations
-of existing ones. For this an *append-only* structure fits well.
+of existing ones. For this an $\color{orange}{\textsf{append-only}}$ structure fits well.
 
-On deletion, deleted *objects* are marked or zero'd leaving *"holes"*
-in the *stream* which will not be filled until a *stream compaction*.
+On deletion, deleted $\color{orange}{\textsf{objects}}$ are marked or zero'd leaving $\color{orange}{\textsf{"holes"}}$
+in the $\color{orange}{\textsf{stream}}$ which will not be filled until a $\color{orange}{\textsf{stream compaction}}$.
 
-The *append-only* implementation trades off speed by space (wasted
+The $\color{orange}{\textsf{append-only}}$ implementation trades off speed by space (wasted
 in fragmentation).
 
 The author believes that this use case is less frequent than
-the rest and the benefits and simplicity of the *append-only* implementation
+the rest and the benefits and simplicity of the $\color{orange}{\textsf{append-only}}$ implementation
 compensate the temporal fragmentation.
 
 ## Moved downstream
 
 For text objects the thing may be different: they may grow or shrink in size
-and they are small enough to not be worth of spending *full data blocks*
+and they are small enough to not be worth of spending $\color{orange}{\textsf{full data blocks}}$
 on them.
 
-In this case it may be better to store the text inside the *descriptor*
-(aka *inline data*) but it is an open question yet.
+In this case it may be better to store the text inside the $\color{orange}{\textsf{descriptor}}$
+(aka $\color{orange}{\textsf{inline data}}$) but it is an open question yet.
 
-A general solution is to replace the *text descriptor* with a special
-*descriptor* that signals that the object was moved downstream:
+A general solution is to replace the $\color{orange}{\textsf{text descriptor}}$ with a special
+$\color{orange}{\textsf{descriptor}}$ that signals that the object was moved downstream:
 `struct desc_moved_downstream_t`.
 
-Then, the modified (and possibly larger) *text object* is appended at
-the end of the *stream*.
+Then, the modified (and possibly larger) $\color{orange}{\textsf{text object}}$ is appended at
+the end of the $\color{orange}{\textsf{stream}}$.
 
-This *preserves* the original ordering of the objects in the *stream*.
+This $\color{orange}{\textsf{preserves}}$ the original ordering of the objects in the $\color{orange}{\textsf{stream}}$.
 
 # Specification
 
 All the present structures in this RFC are the structures in-disk that form the
 `.xoz` file. They are aligned to 1 byte, with numbers in little endian.
 
-## Data Block ??
+## Data Block
+
+$\color{orange}{\textsf{Data blocks}}$ are the basic unit of allocated space to be used. With the
+exception of the $\color{orange}{\textsf{trailer}}$, anything is stored in a $\color{orange}{\textsf{data block}}$.
+
+The `.xoz` file is divided into blocks of some fixed size: 1KB but other
+power of 2 greater than 1KB could be used.
+
+Each $\color{orange}{\textsf{data block}}$ allocated and in use is assigned to an $\color{orange}{\textsf{object}}$ or to a
+$\color{orange}{\textsf{stream}}$.
+
+A `.xoz` file may be larger than the sum of the in-use blocks: the
+library may had allocated more blocks which remain free.
+
+The administration of the $\color{orange}{\textsf{data blocks}}$ is in charge of the
+$\color{orange}{\textsf{block allocator}}$.
+
+The mechanisms of the $\color{orange}{\textsf{block allocator}}$ are not part of this RFC.
+
+### Block Number 0
+
+The block number 0 is a special one and it cannot be accessed, pointed
+to, reused or freed.
+
+It is exclusively used to store the $\color{orange}{\textsf{header}}$ and other important
+main structures: $\color{orange}{\textsf{free map}}$ and the $\color{orange}{\textsf{page index}}$.
+
+### Free Map
+
+The $\color{orange}{\textsf{block allocator}}$ needs to know which blocks are in-use and which are
+free.
+
+The $\color{orange}{\textsf{free map}}$ contains a snapshot of the block usage so the
+$\color{orange}{\textsf{block allocator}}$ is not required to scan the entire file and detect
+heuristically which blocks are free and which aren't.
+
+```cpp
+struct free_blk_map_t {
+    uint32_t next_blk_nr;
+
+    uint16_t extcnt;
+    struct extent_t exts[/* extcnt */];
+};
+```
+
+The `next_blk_nr` is the block number of the next block that expands
+and continues the $\color{orange}{\textsf{free map}}$. If it is zero, no more blocks
+are needed to complete the $\color{orange}{\textsf{free map}}$.
+
+`extcnt` counts how many entries the following `exts` array has.
+Note that this `extcnt` is `uint16_t` and not `uint8_t` as it is
+defined in `struct ext_arr_t`.
+
 
 ### Block Extents
 
-An *extent* defines a contiguous range of blocks:
+An $\color{orange}{\textsf{extent}}$ defines a contiguous range of blocks:
 
 ```cpp
 struct extent_t {
@@ -259,11 +311,11 @@ struct extent_t {
 };
 ```
 
-A single *extent* may not be enough, most likely because it cannot be
+A single $\color{orange}{\textsf{extent}}$ may not be enough, most likely because it cannot be
 found a single contiguous range of blocks.
 
-To handle these cases most of the *objects*, *streams* and similar have
-an *array of extents*:
+To handle these cases most of the $\color{orange}{\textsf{objects}}$, $\color{orange}{\textsf{streams}}$ and similar have
+an $\color{orange}{\textsf{array of extents}}$:
 
 ```cpp
 struct ext_arr_t {
@@ -272,21 +324,25 @@ struct ext_arr_t {
 }
 ```
 
-The `extcnt` is *fixed* at the moment of the creation, so the size of
+The `extcnt` is $\color{orange}{\textsf{fixed}}$ at the moment of the creation, so the size of
 `struct ext_arr_t` is known.
 
-It is possible to *pre-allocate* more blocks than the required, just
-having a larger *extent* or an extra *extent* in the array.
+It is possible to $\color{orange}{\textsf{pre-allocate}}$ more blocks than the required, just
+having a larger $\color{orange}{\textsf{extent}}$ or an extra $\color{orange}{\textsf{extent}}$ in the array.
 
 This enables room for growing at the expense of wasting unused space.
 
 Therefore the exact byte count/size/length of useful data is defined
-elsewhere and dependent of the type of the *object* , *stream* or
+elsewhere and dependent of the type of the $\color{orange}{\textsf{object}}$ , $\color{orange}{\textsf{stream}}$ or
 similar.
 
-A `blk_nr` and `blk_cnt` of zeros means that that *extent* is inactive.
+A `blk_nr` and `blk_cnt` of zeros means that that $\color{orange}{\textsf{extent}}$ is inactive.
 Because `extcnt` says how many entries the `exts` array has, this is the
-only way to signal that an entry (an *extent*) should be skipped.
+only way to signal that an entry (an $\color{orange}{\textsf{extent}}$) should be skipped.
+
+### Page index
+
+
 
 ## Object
 
@@ -305,13 +361,13 @@ The most significant bits of `type` have a special purposes:
 
  - The MSB says if the object is alive (0) or dead (1)
  - The next bit says if the object is an ordinary
-object (0) or if it is a *continuation* (1).
+object (0) or if it is a $\color{orange}{\textsf{continuation}}$ (1).
  - The next 4 bits are reserved.
  - The remaining 10 bits encode the type of the object.
 
 
 The `type` of an object defines how to interpret the rest of the fields
-of `struct obj_hdr_t` and possibly the bytes *after* the structure.
+of `struct obj_hdr_t` and possibly the bytes $\color{orange}{\textsf{after}}$ the structure.
 
 `.xoz` supports different types of objects which are defined below.
 
@@ -335,34 +391,34 @@ Data blocks pointed by the extents store the following:
 struct data_stroke_t {
     uint16_t flags;  // bits: <FFFF CCCC PPPP TTTT>
     uint32_t pointcnt;
-    float coords[/* pointcnt * (2 or 3) */];
+    float coords[/* (2 * pointcnt + 1) or (3 * pointcnt - 1) */];
 };
 ```
 
- - bits 0 to 3 (mask 0x000F) encode the *tool* used to draw the stroke:
+ - bits 0 to 3 (mask 0x000F) encode the $\color{orange}{\textsf{tool}}$ used to draw the stroke:
 currently `pen` (0), `highlighter` (1) and `eraser` (2). The bit pattern `1111`
 (15) is reserved.
 
- - bits 4 to 7 (mask 0x00F0) encode the style or *pattern* of the stroke:
+ - bits 4 to 7 (mask 0x00F0) encode the style or $\color{orange}{\textsf{pattern}}$ of the stroke:
 currently `solid` (0), `dot` (1), `dashdot` (2), `dash` (3). The bit
-pattern `1110` (14) means that it is a *custom style/pattern* and it is defined
-in the *continuation* `struct cont_stroke_pattern_t`. The bit pattern `1111` (15) is reserved.
+pattern `1110` (14) means that it is a $\color{orange}{\textsf{custom style/pattern}}$ and it is defined
+in the $\color{orange}{\textsf{continuation}}$ `struct cont_stroke_pattern_t`. The bit pattern `1111` (15) is reserved.
 
- - bits 8 to 11 (mask 0x0F00) encode the *cap-style* of the stroke:
+ - bits 8 to 11 (mask 0x0F00) encode the $\color{orange}{\textsf{cap-style}}$ of the stroke:
 currently `butt` (0), `round` (1) and `square` (2). The bit pattern `1111`
 (15) is reserved.
 
- - bits 12 to 17 (mask 0xF000) encode the *fill transparency* of the stroke: it is
+ - bits 12 to 17 (mask 0xF000) encode the $\color{orange}{\textsf{fill transparency}}$ of the stroke: it is
 interpreted as an `uint8_t` number with 1 being a fill nearly transparent
 and 255 a fill fully opaque. The bit pattern `0000` (0) means no fill at
 all.
 
-**TODO:** explain about the continuations for a stroke to define
-*custom* style patterns.
+$\color{orange}{\textsf{*TODO:}}$* explain about the continuations for a stroke to define
+$\color{orange}{\textsf{custom}}$ style patterns.
 
 ### Resources
 
-Resources are objects that can be *referenced* by zero, one
+Resources are objects that can be $\color{orange}{\textsf{referenced}}$ by zero, one
 or more objects.
 
 ```cpp
@@ -382,7 +438,7 @@ This RFC does not mandates what to do with a resource with a `refcnt`
 of zero.
 
 The application may decide to delete the resource to release space
-**but** it may also delete data that the user may not be
+$\color{orange}{\textsf{*but}}$* it may also delete data that the user may not be
 able to recover later.
 
 
@@ -396,9 +452,9 @@ struct res_font_t {
 ## Object's Continuations
 
 As said any object may require more information or be extended in
-someway beyond what its *descriptor* offer.
+someway beyond what its $\color{orange}{\textsf{descriptor}}$ offer.
 
-An *object continuation* is an structure that looks like an ordinary
+An $\color{orange}{\textsf{object continuation}}$ is an structure that looks like an ordinary
 object but with the most significant bit of `type` field set to 1.
 
 The `id` of `struct obj_hdr_t` is reinterpreted not as the `id` of the
@@ -407,7 +463,7 @@ extending.
 
 #### More Extents
 
-The *continuation* adds `extcnt` additional extents to the object. The
+The $\color{orange}{\textsf{continuation}}$ adds `extcnt` additional extents to the object. The
 interpretation of the data blocks is up to the original object.
 
 ```cpp
@@ -419,18 +475,18 @@ struct cont_more_extents_t {
 };
 ```
 
-If an *object descriptor* has a `struct ext_arr_t` with an `extcnt`
+If an $\color{orange}{\textsf{object descriptor}}$ has a `struct ext_arr_t` with an `extcnt`
 of 2, let's say `[A, B]`, if a following `struct cont_more_extents_t`
-adds 3 additional extents `[C, D, E]`, then the *data blocks* of the object
+adds 3 additional extents `[C, D, E]`, then the $\color{orange}{\textsf{data blocks}}$ of the object
 are described by the extents `[A, B, C, D, E]`, in that order.
 
 More than one `struct cont_more_extents_t` can be used to extend
-the same *object*.
+the same $\color{orange}{\textsf{object}}$.
 
 
 #### Stroke's Non-Standard Pattern
 
-A *stroke* may be draw using a non-standard pattern. This pattern is
+A $\color{orange}{\textsf{stroke}}$ may be draw using a non-standard pattern. This pattern is
 defined as a array of `valuecnt` values which interpretation is
 based on `pattern_type` and it is up to the application.
 
@@ -446,7 +502,7 @@ struct cont_stroke_pattern_t {
 
 #### Audio Attachment
 
-**TODO:** this requires more thought
+$\color{orange}{\textsf{*TODO:}}$* this requires more thought
 
 Any object can have one or more audio attached. On user request,
 Xournal++ can then play it.
@@ -469,46 +525,75 @@ struct desc_stream_t {
     uint32_t last_blk_nr;
     uint16_t offset;
 
-    /* Stats are for in-memory only */
-    uint32_t unreclaimed_desc_cnt; // this does not include the continuations
-    uint32_t unreclaimed_inline_bytes; // this does not include the continuations
-    uint32_t unreclaimed_blk_cnt; // may not include sub-allocations
-    /* ----- */
-
     uint8_t extcnt; // extcnt >= 2
     struct extent_t exts[/* extcnt */];
 };
 ```
 
+The `last_blk_nr` and `offset` indicate the block and offset within of
+the last entry added to the $\color{orange}{\textsf{stream}}$ so it is not required to scan
+entirely.
 
-### Stream Reordering
+On load, the library may read the next few bytes and check that they are
+zeros just to confirm it is at the end of the $\color{orange}{\textsf{stream}}$.
 
-The application is in its own right to reorder the *objects* of
-a *stream*, this RFC does not put any restriction on that.
+The `extcnt` of a $\color{orange}{\textsf{stream}}$ should be equal or greater than 2. This makes
+room for at least 2 entries in the array `exts` even if they are zero'd
+so the $\color{orange}{\textsf{stream}}$ can grow and add more $\color{orange}{\textsf{data blocks}}$ without requiring
+changes in its $\color{orange}{\textsf{descriptor}}$.
+
+
+
+### Reordering
+
+The application is in its own right to reorder the $\color{orange}{\textsf{objects}}$ of
+a $\color{orange}{\textsf{stream}}$, this RFC does not put any restriction on that.
 
 The restrictions on the reordering are for any possible reordering
-that the *library* may do (not the application).
+that the $\color{orange}{\textsf{library}}$ may do (not the application).
 
-If a *stream* has two objects `A` and `B` such `A` is before than `B`
+Let be a $\color{orange}{\textsf{stream}}$ with two objects `A` and `B` where `A` and `B`
+are $\color{orange}{\textsf{object descriptors}}$ or the first `struct desc_moved_downstream_t`
+$\color{orange}{\textsf{descriptors}}$.
+
+If `A` is before than `B`
 (schematically `[.. A .. B ..]`), then the library guarantee that if a
-reordering happen, the *relative order* between the objects
-*will not change*.
+reordering happen, the $\color{orange}{\textsf{relative order}}$ between the objects
+$\color{orange}{\textsf{will not change}}$.
 
 In other words, `A` will still be before `B`.
 
-For *continuations* something similar applies: if an object `A` has 2
-*continuations* `a1` and `a2` and `a1` is before `a2`, then the library
+For $\color{orange}{\textsf{continuations}}$ something similar applies: if an object `A` has 2
+$\color{orange}{\textsf{continuations}}$ `a1` and `a2` and `a1` is before `a2`, then the library
 guarantees that if a reordering happen, `A` will still be before `a1`
 and `a1` will still be before `a2`
 (schematically `[.. A .. a1 .. a2..]`)
 
-The library also must guarantee that any *continuation* of an *object*
-appear after the *object descriptor* or after its first
-`struct desc_moved_downstream_t` *descriptor*
+The library also must guarantee that any $\color{orange}{\textsf{continuation}}$ of an $\color{orange}{\textsf{object}}$
+appear after the $\color{orange}{\textsf{object descriptor}}$ or after its first
+`struct desc_moved_downstream_t` $\color{orange}{\textsf{descriptor}}$.
 
+These rules guarantee that when the library read the $\color{orange}{\textsf{stream}}$ in order
+it will find first or the $\color{orange}{\textsf{object descriptor}}$ or its `struct
+desc_moved_downstream_t` $\color{orange}{\textsf{descriptor}}$ and only then its continuations.
 
+The relative order preserved can be used by the application to encode
+the rendering order for example.
 
+### Compaction
 
+The library should track how many $\color{orange}{\textsf{zombies objects}}$ a $\color{orange}{\textsf{stream}}$ has (dead but not
+removed), how many $\color{orange}{\textsf{zero'd holes}}$ has (dead objects that were removed)
+and how many bytes are not reclaimed.
+
+This not reclaimed space comes from space wasted in $\color{orange}{\textsf{zombies}}$ and
+$\color{orange}{\textsf{zero'd holes}}$ inside the $\color{orange}{\textsf{stream}}$ but also comes from the $\color{orange}{\textsf{data blocks}}$ of dead
+objects and from their $\color{orange}{\textsf{continuations}}$.
+
+If the $\color{orange}{\textsf{stream}}$ grows beyond certain threshold, the library may do a $\color{orange}{\textsf{compaction}}$:
+a full scan and rewrite of the $\color{orange}{\textsf{stream}}$.
+
+This RFC does not defines exactly how or when.
 
 
 # Backwards Compatibility
@@ -582,7 +667,7 @@ advantage of the random access and in-place writing.
 
 The next milestones would be:
 
- 4) Design a *page management (PM)* layer on top of `.xoz`: Xournal++ will
+ 4) Design a $\color{orange}{\textsf{page management (PM)}}$ layer on top of `.xoz`: Xournal++ will
  assume that all the pages are loaded in memory (as today) but it will
  not.
  On request, the PM will load the page from `.xoz`; on memory pressure
@@ -630,7 +715,7 @@ Some these [archive formats](https://en.wikipedia.org/wiki/List_of_archive_forma
 To the author's knowledge, none of these format support updating a file entry
 without rewriting the archive entirely.
 
-`zpaq` and `tar` allow to *append* new versions of an entry but they
+`zpaq` and `tar` allow to $\color{orange}{\textsf{append}}$ new versions of an entry but they
 don't reuse the space of the former to store anything else.
 
 For an application like Xournal++ this may be a problem.
@@ -643,7 +728,7 @@ without reusing the space left by the previously deleted image.
 
 ## Journal Append-Only Format
 
-Instead of using *data blocks* and a non-trivial block allocation
+Instead of using $\color{orange}{\textsf{data blocks}}$ and a non-trivial block allocation
 schema, it would be much easier to have an append-only journal-like
 file.
 
@@ -655,14 +740,14 @@ This is how PDF works but as explained in the previous section, this
 strategy generates too large files and forces the application to wait
 for reading the entire file on open.
 
-The append-only journal-like strategy is applied to *streams* to get
+The append-only journal-like strategy is applied to $\color{orange}{\textsf{streams}}$ to get
 most of the benefices but with bounded defects.
 
 # Open Issues / Questions
 
 ## Block Size
 
-Larger block size means much smaller and fewer *extents*, useful for
+Larger block size means much smaller and fewer $\color{orange}{\textsf{extents}}$, useful for
 storing large embedded files, like images.
 
 On the other hand it means more wasted space due internal fragmentation.
@@ -684,8 +769,8 @@ Should we check this?
 
 ## Inline Data
 
-For *small objects* like texts, it may be better to store the data
-within the *descriptor* or one of its *continuation* to avoid
+For $\color{orange}{\textsf{small objects}}$ like texts, it may be better to store the data
+within the $\color{orange}{\textsf{descriptor}}$ or one of its $\color{orange}{\textsf{continuation}}$ to avoid
 fragmentation.
 
 By how much?
@@ -700,6 +785,13 @@ Should the non-global objects have a reference count too?
 The author couldn't think in a use-case to justify it but the PDF format
 apparently allows to do it.
 
+## Minimum Extent Count for Stream
+
+This RFC proposes a minimum of 2 $\color{orange}{\textsf{extents}}$ to hold all the
+$\color{orange}{\textsf{data blocks}}$ of a $\color{orange}{\textsf{stream}}$ with the expectation to be enough
+and avoid any reallocation or expansion.
+
+Will be this enough?
 
 ## Stream-Local Objects' IDs
 
@@ -708,26 +800,26 @@ the streams including global objects have an unique id.
 
 This requires 32 bits (but possibly fewer bits are ok).
 
-Should *objects* living in a *stream* have an id unique within that *stream*
+Should $\color{orange}{\textsf{objects}}$ living in a $\color{orange}{\textsf{stream}}$ have an id unique within that $\color{orange}{\textsf{stream}}$
 but not globally?
 
 We may save 1 byte or 2 per object.
 
 ## Object Zombies (not reclaimed)
 
-*Objects* are marked as destroyed or deleted in its *descriptor* with a
-single bit preserving the *descriptor*, its *continuations* and
-*data blocks*.
+$\color{orange}{\textsf{Objects}}$ are marked as destroyed or deleted in its $\color{orange}{\textsf{descriptor}}$ with a
+single bit preserving the $\color{orange}{\textsf{descriptor}}$, its $\color{orange}{\textsf{continuations}}$ and
+$\color{orange}{\textsf{data blocks}}$.
 
 The library may defer any deletion in case the application wants to
-*"resurrect"* the object.
+$\color{orange}{\textsf{"resurrect"}}$ the object.
 
 For how much we should avoid reclaiming the space of such *zombie
 objects*?
 
-What about the *objects* which *stream* is deleted? Should the *stream*
-deletion deferred? Should be deleted but its *objects* temporally
-preserved (aka *orphans*)?
+What about the $\color{orange}{\textsf{objects}}$ which $\color{orange}{\textsf{stream}}$ is deleted? Should the $\color{orange}{\textsf{stream}}$
+deletion deferred? Should be deleted but its $\color{orange}{\textsf{objects}}$ temporally
+preserved (aka $\color{orange}{\textsf{orphans}}$)?
 
 ## Infinite Pages
 
@@ -754,7 +846,7 @@ solutions.
 ## `.xoz` Embedded in a PDF
 
 The `.xoz` format will support embed PDF what if we do the other way around:
-that `.xoz` be embedded *into* a PDF.
+that `.xoz` be embedded $\color{orange}{\textsf{into}}$ a PDF.
 
 The author thinks that it is possible to do it:
 
@@ -767,11 +859,11 @@ It is not clear if worth it but it should be possible.
 
 ## Compression
 
-A compression could be applied to the *data blocks* of a *object* based on its *type*.
+A compression could be applied to the $\color{orange}{\textsf{data blocks}}$ of a $\color{orange}{\textsf{object}}$ based on its $\color{orange}{\textsf{type}}$.
 
-The same compression context could be reused to compress *text objects*
-from the same *stream* so it can be achieved better compression ratios
-compared with compressing each *text object* separately.
+The same compression context could be reused to compress $\color{orange}{\textsf{text objects}}$
+from the same $\color{orange}{\textsf{stream}}$ so it can be achieved better compression ratios
+compared with compressing each $\color{orange}{\textsf{text object}}$ separately.
 
 For binary embedded files the library
 could try to compress it once and if the compression ratio worth it, it
@@ -796,6 +888,19 @@ simple rotation/scape. More over we can preserve the original data and
 revert any transformation without losing quality (raster images are
 particular sensible to this).
 
+Such transformation could be encoded as 4 numbers `[a, b, c, d]`:
+
+ - `[sx, 0, 0, sy]`: scale the object by `sx` in the `x` axis and `sy`
+    in the `y` axis.
+ - `[cos(q), sin(q), -sin(q), cos(q)]`: rotates the object by `q`
+    degrees clockwise.
+ - `[1, tan(wx), tan(wy), 1]`: skews the object by `wx` degrees
+    in the `x` axis and `wy` degrees in the `y` axis.
+
+Reference: 2008 PDF Reference, Section 8.3.3
+
+
+
 ## Tolerance to Failures
 
 The current RFC does not talk about any mechanism to prevent data
@@ -807,23 +912,23 @@ whole file unreadable.
 The author consideres that this must be resolved and taken into account
 before releasing the file format.
 
-## Forward and Backward Compatibility
+# Forward and Backward Compatibility
 
 This RFC mandates that certain bits across certain structures are
-reserved for future uses. *Continuations* is a mechanism to add or patch
-an *object*.
+reserved for future uses. $\color{orange}{\textsf{Continuations}}$ is a mechanism to add or patch
+an $\color{orange}{\textsf{object}}$.
 
 Older version of Xournal++ (but aware of the new `.xoz` format) should
 safely fallback.
 
 Is this enough?
 
-## Copyright/License
+# Copyright/License
 
 This document is placed in the public domain or under the
 CC0-1.0-Universal license, whichever is more permissive.
 
-## References
+# References
 
 For the reader that wants to learn more about the `.xopp` format,
 it is fully described in [issue #2124](https://github.com/xournalpp/xournalpp/issues/2124).
