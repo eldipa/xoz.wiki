@@ -166,14 +166,14 @@ struct free_blk_map_t {
 };
 ```
 
-The $\color{teal}{\textsf{next{\_}blk{\_}nr}}$ is the block number of the next block that expands
+The $\color{teal}{\textsf{next{\\_}blk{\\_}nr}}$ is the block number of the next block that expands
 and continues the $\color{brown}{\textsf{free map}}$. If it is zero, no more blocks
 are needed to complete the $\color{brown}{\textsf{free map}}$.
 
-$\color{teal}{\textsf{free{\_}blks{\_}extcnt}}$ counts how many entries the following $\color{teal}{\textsf{free{\_}blks{\_}exts}}$
+$\color{teal}{\textsf{free{\\_}blks{\\_}extcnt}}$ counts how many entries the following $\color{teal}{\textsf{free{\\_}blks{\\_}exts}}$
 array has.
-Note that this $\color{teal}{\textsf{free{\_}blks{\_}extcnt}}$ is $\color{teal}{\textsf{uint16{\_}t}}$ and not $\color{teal}{\textsf{uint8{\_}t}}$ as it is
-defined in $\color{teal}{\textsf{struct ext{\_}arr{\_}t}}$.
+Note that this $\color{teal}{\textsf{free{\\_}blks{\\_}extcnt}}$ is $\color{teal}{\textsf{uint16{\\_}t}}$ and not $\color{teal}{\textsf{uint8{\\_}t}}$ as it is
+defined in $\color{teal}{\textsf{struct ext{\\_}arr{\\_}t}}$.
 
 
 ### Block Extents
@@ -201,7 +201,7 @@ struct ext_arr_t {
 ```
 
 The $\color{teal}{\textsf{extcnt}}$ is $\color{brown}{\textsf{fixed}}$ at the moment of the creation, so the size of
-$\color{teal}{\textsf{struct ext{\_}arr{\_}t}}$ is known.
+$\color{teal}{\textsf{struct ext{\\_}arr{\\_}t}}$ is known.
 
 It is possible to $\color{brown}{\textsf{pre-allocate}}$ more blocks than the required, just
 having a larger $\color{brown}{\textsf{extent}}$ or an extra $\color{brown}{\textsf{extent}}$ in the array.
@@ -212,7 +212,7 @@ Therefore the exact byte count/size/length of useful data is defined
 elsewhere and dependent of the type of the $\color{brown}{\textsf{object}}$ , $\color{brown}{\textsf{stream}}$ or
 similar.
 
-A $\color{teal}{\textsf{blk{\_}nr}}$ and $\color{teal}{\textsf{blk{\_}cnt}}$ of zeros means that that $\color{brown}{\textsf{extent}}$ is inactive.
+A $\color{teal}{\textsf{blk{\\_}nr}}$ and $\color{teal}{\textsf{blk{\\_}cnt}}$ of zeros means that that $\color{brown}{\textsf{extent}}$ is inactive.
 Because $\color{teal}{\textsf{extcnt}}$ says how many entries the $\color{teal}{\textsf{exts}}$ array has, this is the
 only way to signal that an entry (an $\color{brown}{\textsf{extent}}$) should be skipped.
 
@@ -243,7 +243,7 @@ object (0) or if it is a $\color{brown}{\textsf{continuation}}$ (1).
 
 
 The $\color{teal}{\textsf{type}}$ of an object defines how to interpret the rest of the fields
-of $\color{teal}{\textsf{struct obj{\_}hdr{\_}t}}$ and possibly the bytes $\color{brown}{\textsf{after}}$ the structure.
+of $\color{teal}{\textsf{struct obj{\\_}hdr{\\_}t}}$ and possibly the bytes $\color{brown}{\textsf{after}}$ the structure.
 
 $\color{teal}{\textsf{.xoz}}$ supports different types of objects which are defined below.
 
@@ -278,14 +278,14 @@ currently $\color{teal}{\textsf{pen}}$ (0), $\color{teal}{\textsf{highlighter}}$
  - bits 4 to 7 (mask 0x00F0) encode the style or $\color{brown}{\textsf{pattern}}$ of the stroke:
 currently $\color{teal}{\textsf{solid}}$ (0), $\color{teal}{\textsf{dot}}$ (1), $\color{teal}{\textsf{dashdot}}$ (2), $\color{teal}{\textsf{dash}}$ (3). The bit
 pattern $\color{teal}{\textsf{1110}}$ (14) means that it is a $\color{brown}{\textsf{custom style/pattern}}$ and it is defined
-in the $\color{brown}{\textsf{continuation}}$ $\color{teal}{\textsf{struct cont{\_}stroke{\_}pattern{\_}t}}$. The bit pattern $\color{teal}{\textsf{1111}}$ (15) is reserved.
+in the $\color{brown}{\textsf{continuation}}$ $\color{teal}{\textsf{struct cont{\\_}stroke{\\_}pattern{\\_}t}}$. The bit pattern $\color{teal}{\textsf{1111}}$ (15) is reserved.
 
  - bits 8 to 11 (mask 0x0F00) encode the $\color{brown}{\textsf{cap-style}}$ of the stroke:
 currently $\color{teal}{\textsf{butt}}$ (0), $\color{teal}{\textsf{round}}$ (1) and $\color{teal}{\textsf{square}}$ (2). The bit pattern $\color{teal}{\textsf{1111}}$
 (15) is reserved.
 
  - bits 12 to 17 (mask 0xF000) encode the $\color{brown}{\textsf{fill transparency}}$ of the stroke: it is
-interpreted as an $\color{teal}{\textsf{uint8{\_}t}}$ number with 1 being a fill nearly transparent
+interpreted as an $\color{teal}{\textsf{uint8{\\_}t}}$ number with 1 being a fill nearly transparent
 and 255 a fill fully opaque. The bit pattern $\color{teal}{\textsf{0000}}$ (0) means no fill at
 all.
 
@@ -333,7 +333,7 @@ someway beyond what its $\color{brown}{\textsf{descriptor}}$ offer.
 An $\color{brown}{\textsf{object continuation}}$ is an structure that looks like an ordinary
 object but with the most significant bit of $\color{teal}{\textsf{type}}$ field set to 1.
 
-The $\color{teal}{\textsf{id}}$ of $\color{teal}{\textsf{struct obj{\_}hdr{\_}t}}$ is reinterpreted not as the $\color{teal}{\textsf{id}}$ of the
+The $\color{teal}{\textsf{id}}$ of $\color{teal}{\textsf{struct obj{\\_}hdr{\\_}t}}$ is reinterpreted not as the $\color{teal}{\textsf{id}}$ of the
 continuation but the $\color{teal}{\textsf{id}}$ of the object that this continuation is
 extending.
 
@@ -351,12 +351,12 @@ struct cont_more_extents_t {
 };
 ```
 
-If an $\color{brown}{\textsf{object descriptor}}$ has a $\color{teal}{\textsf{struct ext{\_}arr{\_}t}}$ with an $\color{teal}{\textsf{extcnt}}$
-of 2, let's say $\color{teal}{\textsf{[A, B]}}$, if a following $\color{teal}{\textsf{struct cont{\_}more{\_}extents{\_}t}}$
+If an $\color{brown}{\textsf{object descriptor}}$ has a $\color{teal}{\textsf{struct ext{\\_}arr{\\_}t}}$ with an $\color{teal}{\textsf{extcnt}}$
+of 2, let's say $\color{teal}{\textsf{[A, B]}}$, if a following $\color{teal}{\textsf{struct cont{\\_}more{\\_}extents{\\_}t}}$
 adds 3 additional extents $\color{teal}{\textsf{[C, D, E]}}$, then the $\color{brown}{\textsf{data blocks}}$ of the object
 are described by the extents $\color{teal}{\textsf{[A, B, C, D, E]}}$, in that order.
 
-More than one $\color{teal}{\textsf{struct cont{\_}more{\_}extents{\_}t}}$ can be used to extend
+More than one $\color{teal}{\textsf{struct cont{\\_}more{\\_}extents{\\_}t}}$ can be used to extend
 the same $\color{brown}{\textsf{object}}$.
 
 
@@ -364,7 +364,7 @@ the same $\color{brown}{\textsf{object}}$.
 
 A $\color{brown}{\textsf{stroke}}$ may be draw using a non-standard pattern. This pattern is
 defined as a array of $\color{teal}{\textsf{valuecnt}}$ values which interpretation is
-based on $\color{teal}{\textsf{pattern{\_}type}}$ and it is up to the application.
+based on $\color{teal}{\textsf{pattern{\\_}type}}$ and it is up to the application.
 
 ```cpp
 struct cont_stroke_pattern_t {
@@ -406,7 +406,7 @@ struct desc_stream_t {
 };
 ```
 
-The $\color{teal}{\textsf{last{\_}blk{\_}nr}}$ and $\color{teal}{\textsf{offset}}$ indicate the block and offset within of
+The $\color{teal}{\textsf{last{\\_}blk{\\_}nr}}$ and $\color{teal}{\textsf{offset}}$ indicate the block and offset within of
 the last entry added to the $\color{brown}{\textsf{stream}}$ so it is not required to scan
 entirely.
 
@@ -429,7 +429,7 @@ The restrictions on the reordering are for any possible reordering
 that the $\color{brown}{\textsf{library}}$ may do (not the application).
 
 Let be a $\color{brown}{\textsf{stream}}$ with two objects $\color{teal}{\textsf{A}}$ and $\color{teal}{\textsf{B}}$ where $\color{teal}{\textsf{A}}$ and $\color{teal}{\textsf{B}}$
-are $\color{brown}{\textsf{object descriptors}}$ or the first $\color{teal}{\textsf{struct desc{\_}moved{\_}downstream{\_}t}}$
+are $\color{brown}{\textsf{object descriptors}}$ or the first $\color{teal}{\textsf{struct desc{\\_}moved{\\_}downstream{\\_}t}}$
 $\color{brown}{\textsf{descriptors}}$.
 
 If $\color{teal}{\textsf{A}}$ is before than $\color{teal}{\textsf{B}}$
@@ -447,7 +447,7 @@ and $\color{teal}{\textsf{a1}}$ will still be before $\color{teal}{\textsf{a2}}$
 
 The library also must guarantee that any $\color{brown}{\textsf{continuation}}$ of an $\color{brown}{\textsf{object}}$
 appear after the $\color{brown}{\textsf{object descriptor}}$ or after its first
-$\color{teal}{\textsf{struct desc{\_}moved{\_}downstream{\_}t}}$ $\color{brown}{\textsf{descriptor}}$.
+$\color{teal}{\textsf{struct desc{\\_}moved{\\_}downstream{\\_}t}}$ $\color{brown}{\textsf{descriptor}}$.
 
 These rules guarantee that when the library read the $\color{brown}{\textsf{stream}}$ in order
 it will find first or the $\color{brown}{\textsf{object descriptor}}$ or its `struct
@@ -846,11 +846,11 @@ The implementation is an $\color{brown}{\textsf{append-only}}$ stream:
  - modification of $\color{brown}{\textsf{object descriptors}}$ is allowed if they can be do it
    $\color{brown}{\textsf{in-place}}$ (without requiring displacements)
  - deletion of $\color{brown}{\textsf{object descriptors}}$ is achieved marking $\color{brown}{\textsf{in-place}}$
-   the deletion (see $\color{teal}{\textsf{struct obj{\_}hdr{\_}t}}$) or overwriting the
+   the deletion (see $\color{teal}{\textsf{struct obj{\\_}hdr{\\_}t}}$) or overwriting the
    $\color{brown}{\textsf{descriptors}}$ with zeros.
  - modifications that cannot be done $\color{brown}{\textsf{in-place}}$ or via $\color{brown}{\textsf{continuations}}$,
    the original $\color{brown}{\textsf{descriptor}}$ is replaced with a
-   $\color{teal}{\textsf{struct desc{\_}moved{\_}downstream{\_}t}}$
+   $\color{teal}{\textsf{struct desc{\\_}moved{\\_}downstream{\\_}t}}$
    and the modified $\color{brown}{\textsf{descriptor}}$ is appended at the end of the $\color{brown}{\textsf{stream}}$
 
 The library may run a $\color{brown}{\textsf{compaction}}$ if detects that a significant
@@ -893,7 +893,7 @@ not change.
 
 This allows to allocate the exact count of $\color{brown}{\textsf{data blocks}}$ and $\color{brown}{\textsf{extents}}$
 required and having the $\color{brown}{\textsf{descriptor}}$ of a fixed size
-(see $\color{teal}{\textsf{struct desc{\_}stroke{\_}t}}$ for an example).
+(see $\color{teal}{\textsf{struct desc{\\_}stroke{\\_}t}}$ for an example).
 
 Nothing needs to be expanded so everything can be consecutively written
 without padding and without worrying to reserve some slack space for
@@ -933,7 +933,7 @@ In this case it may be better to store the text inside the $\color{brown}{\texts
 
 A general solution is to replace the $\color{brown}{\textsf{text descriptor}}$ with a special
 $\color{brown}{\textsf{descriptor}}$ that signals that the object was moved downstream:
-$\color{teal}{\textsf{struct desc{\_}moved{\_}downstream{\_}t}}$.
+$\color{teal}{\textsf{struct desc{\\_}moved{\\_}downstream{\\_}t}}$.
 
 Then, the modified (and possibly larger) $\color{brown}{\textsf{text object}}$ is appended at
 the end of the $\color{brown}{\textsf{stream}}$.
