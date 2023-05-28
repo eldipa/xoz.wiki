@@ -6,7 +6,7 @@
 
 ### Summary of changes
 
-None. No changes respect to the previous draft version.
+None. No changes respect to the previous draft version. <code style="color : name_color">text</code>
 
 # Abstract
 
