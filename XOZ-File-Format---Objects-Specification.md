@@ -1031,7 +1031,7 @@ or what to do with linked objects.
 
 ### Tile Object
 
-A $\color{brown}{\textsf{tile descriptor}}$ is a specialization of a $\color{brown}{\textsf{stream descriptor}}$.
+A $\color{brown}{\textsf{tile descriptor}}$ is a specialization of a $\color{brown}{\textsf{stream descriptor}}$
 The content of the $\color{brown}{\textsf{tile}}$ is stored in the $\color{teal}{\textsf{exts}}$ extents of the $\color{brown}{\textsf{stream}}$
 $\color{teal}{\textsf{content}}$.
 
