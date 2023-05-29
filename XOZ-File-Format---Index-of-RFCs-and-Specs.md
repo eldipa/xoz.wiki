@@ -1,1 +1,1 @@
- - [RFC Object Specification](../RFC-Object-Spec)
+ - [RFC Object Specification](https://github.com/eldipa/xoz/wiki/RFC-Object-Spec)
