@@ -348,9 +348,8 @@ The `ext_cnt` is `fixed` at the moment of the creation, so the size of
 `struct ext_arr_t` is known.
 
 It is possible to `pre-allocate` more blocks than the required, just
-having a larger `extent` or an extra `extent` in the array.
-
-This enables room for growing at the expense of wasting unused space.
+having a larger `extent` or an extra `extent` in the array. This enables room
+for growing at the expense of wasting unused space.
 
 Therefore the exact byte count/size/length of useful data is defined
 elsewhere.
@@ -358,6 +357,11 @@ elsewhere.
 A `blk_nr` and `blk_cnt` of zeros means that that `extent` is inactive.
 Because `ext_cnt` says how many entries the `exts` array has, this is the
 only way to signal that an entry (an `extent`) should be ignored.
+
+This RFC does not fully define the meaning of `blk_nr` or `blk_cnt`.
+For example the library should not assume that all the 32 bits of `uint32_t blk_nr`
+are fully allocated to encode the block number. A future RFC will provide
+such definitions.
 
 This RFC does not define a `sub-block allocation` schema for
 reducing the internal fragmentation for data smaller
@@ -404,7 +408,7 @@ Any `object` or `continuation` share a common header:
 struct obj_hdr_t {
     // bit mask: <DCRR RSSS SSSS SSSS>
     uint16_t {
-        uint alive    : 1;  // mask 0x8000
+        uint dead     : 1;  // mask 0x8000
         uint cont     : 1;  // mask 0x4000
         uint reserved : 3;  // mask 0x3800
         uint size     : 11; // mask 0x07ff
@@ -419,7 +423,7 @@ struct obj_hdr_t {
 
 The following bit field is backed by the first `uint16_t` integer:
 
- - `alive` says if the object is alive (0) or dead (1) (aka, zombie)
+ - `dead` says if the object is alive (0) or dead (1) (aka, zombie)
  - `cont` says if the object is an ordinary
    object (0) or if it is a `continuation` (1).
  - `reserved` are reserved.
@@ -431,9 +435,9 @@ This last item implies that any `object descriptor` or `continuation`
 
 Then the next `uint32_t` integer has two parts:
 
- - `type` encodes the `object type`.
+ - `type` encodes the `object type` (~1024 types)
    `.xoz` supports different types of objects which are defined below.
- - `id` says which `object id` is assigned to this `object`.
+ - `id` says which `object id` is assigned to this `object` (~4M ids)
 
 The field `id` represents the 22-bits unique identifier of the `object` being
 described by the `descriptor` or of the `object` that the `continuation`
@@ -449,40 +453,40 @@ The generation and assignation of `object ids` is not part of this RFC.
 For convenience the `object types` are grouped and assigned
 a subset of the 10 bits space.
 
-Types of plain objects are in the range `0x01 - 0x0f`, continuations
-are in the range `0x10 - 0x1f` and so on.
+Types of plain objects are in the range `0x001 - 0x00f`, continuations
+are in the range `0x010 - 0x01f` and so on.
 
 Plain objects:
 
- - 0x01: `stroke object`
- - 0x02: `text object`
- - 0x03: `image object`
- - 0x04: `Tex/Latex image object`
- - 0x05: `blob object`
- - 0x05: `solid background object`
+ - 0x001: `stroke object`
+ - 0x002: `text object`
+ - 0x003: `image object`
+ - 0x004: `Tex/Latex image object`
+ - 0x005: `blob object`
+ - 0x005: `solid background object`
 
 Continuations:
 
- - 0x10: `more extents continuation`
- - 0x11: `stroke pattern continuation`
- - 0x12: `link`
- - 0x13: `tag`
- - 0x14: `stream continuation` (reserved)
- - 0x15: `tile continuation` (reserved)
- - 0x16: `layer continuation` (reserved)
+ - 0x010: `more extents continuation`
+ - 0x011: `stroke pattern continuation`
+ - 0x012: `link`
+ - 0x013: `tag`
+ - 0x014: `stream continuation` (reserved)
+ - 0x015: `tile continuation` (reserved)
+ - 0x016: `layer continuation` (reserved)
 
 Structural:
 
- - 0x00: `discard bytes object`.
- - 0x80: `document object`
- - 0x81: `tile object`
- - 0x82: `background tile object`
- - 0x83: `layer object`
- - 0xff: `end of stream object`
+ - 0x000: `discard bytes object`.
+ - 0x080: `document object`
+ - 0x081: `tile object`
+ - 0x082: `background tile object`
+ - 0x083: `layer object`
+ - 0x3ff: `end of stream object`
 
 
 **Note:** The value assigned to each type is mandatory, the ranges are not.
-For example, the library must not assume that `0x10 - 0x1f` is the exclusive
+For example, the library must not assume that `0x010 - 0x01f` is the exclusive
 range of `continuation` types: `continuation types` may exist outside
 the range and `non-continuation types` may exist inside the range.
 
@@ -491,7 +495,7 @@ the range and `non-continuation types` may exist inside the range.
 
 ```cpp
 struct obj_discard_bytes_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x00
+    struct obj_hdr_t hdr;   // type: 0x000
 };
 ```
 
@@ -500,7 +504,8 @@ The `discard bytes object` represents a `"hole"` or a `"gap"`.
 The least 16 significant bits of `hdr.id` represents the
 length of the gap: how many bytes should be skipped.
 
-The rest of the bits of `hdr.id` are reserved.
+The rest of the bits of `hdr.id` are reserved and the flags
+`dead` and `cont` are ignored (should be 0)
 
 ### Stroke Object
 
@@ -508,7 +513,7 @@ The stroke objects are defined as:
 
 ```cpp
 struct obj_stroke_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x01
+    struct obj_hdr_t hdr;   // type: 0x001
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -592,7 +597,7 @@ The `text objects` are defined as:
 
 ```cpp
 struct obj_text_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x02
+    struct obj_hdr_t hdr;   // type: 0x002
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -626,7 +631,7 @@ The `image objects` are defined as:
 
 ```cpp
 struct obj_image_desc_t {
-    struct obj_hdr_t;   // type: 0x03
+    struct obj_hdr_t;   // type: 0x003
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -675,7 +680,7 @@ The `Tex/Latex image objects` (or just `teximage objects`) are defined as:
 
 ```cpp
 struct obj_teximage_desc_t {
-    struct obj_hdr_t;   // type: 0x04
+    struct obj_hdr_t;   // type: 0x004
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -709,7 +714,7 @@ audio or even ZIP files.
 
 ```cpp
 struct obj_blob_desc_t {
-    struct obj_hdr_t;   // type: 0x05
+    struct obj_hdr_t;   // type: 0x005
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -729,7 +734,7 @@ seen as a contiguous buffer from which the binary blob of
 
 ```cpp
 struct obj_solid_bg_desc_t {
-    struct obj_hdr_t;   // type: 0x06
+    struct obj_hdr_t;   // type: 0x006
     uint32_t color_rgba;
     uint8_t style;
 
@@ -747,7 +752,7 @@ struct obj_solid_bg_desc_t {
 
         uint reserved           : 24;
     }
-    uint8_t params[/* based on bits set */ ];
+    uint8_t params[/* based on bits set */];
 }
 ```
 
@@ -763,7 +768,7 @@ This `object descriptor` marks the end of a `stream`.
 
 ```cpp
 struct obj_end_of_stream_desc_t {
-    struct obj_hdr_t hdr;   // type: 0xff
+    struct obj_hdr_t hdr;   // type: 0x3ff
 };
 ```
 
@@ -795,7 +800,7 @@ interpretation of the data blocks is up to the original object.
 
 ```cpp
 struct cont_more_extents_t {
-    struct obj_hdr_t;   // type: 0x10
+    struct obj_hdr_t;   // type: 0x010
 
     uint8_t flags;
     struct ext_arr_t exts;
@@ -819,7 +824,7 @@ based on `pattern_type` and it is up to the application.
 
 ```cpp
 struct cont_stroke_pattern_t {
-    struct obj_hdr_t hdr;   // type: 0x11
+    struct obj_hdr_t hdr;   // type: 0x011
 
     uint8_t pattern_type;
     uint8_t valuecnt;
@@ -834,7 +839,7 @@ of the link depends on the `meaning` field.
 
 ```cpp
 struct cont_link_t {
-    struct obj_hdr_t hdr;   // type: 0x12
+    struct obj_hdr_t hdr;   // type: 0x012
 
     uint32_t {
         uint meaning   : 5;  // mask 0xf8000000
@@ -865,7 +870,7 @@ Any object can be `tagged` with some arbitrary text.
 
 ```cpp
 struct cont_tag_t {
-    struct obj_hdr_t hdr;   // type: 0x12
+    struct obj_hdr_t hdr;   // type: 0x013
 
     uint8_t {
         uint meaning   : 5;  // mask 0xf8
@@ -1040,7 +1045,7 @@ This is where most of the `objects` and `continuations` will leave.
 
 ```cpp
 struct tile_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x81
+    struct obj_hdr_t hdr;   // type: 0x081
     struct stream_desc_t content;
     uint32_t row;
     uint32_t col;
@@ -1056,7 +1061,7 @@ The `background tile descriptor`  has the following structure:
 
 ```cpp
 struct bg_tile_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x82
+    struct obj_hdr_t hdr;   // type: 0x082
     uint32_t row;
     uint32_t col;
 
@@ -1104,7 +1109,7 @@ The `layer descriptor` is as follows:
 
 ```cpp
 struct layer_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x83
+    struct obj_hdr_t hdr;   // type: 0x083
     struct stream_desc_t tiles_stm;
 
     uint8_t capacity;
@@ -1120,7 +1125,7 @@ the structure and have a size multiple of 2.
 
 ```cpp
 struct doc_desc_t {
-    struct obj_hdr_t hdr;   // type: 0x80
+    struct obj_hdr_t hdr;   // type: 0x080
     struct stream_desc_t layers_stm;
 
     // more fields
