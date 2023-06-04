@@ -1,4 +1,4 @@
-# XOZ File Format - Block Size and Block Extent Specification
+# RFC: Block Size and Block Extent Specification
 
  - **Author:** Martin Di Paola
  - **Status:** Draft
