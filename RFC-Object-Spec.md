@@ -1,4 +1,4 @@
-# XOZ File Format - Objects Specification
+# RFC: Objects Specification
 
  - **Author:** Martin Di Paola
  - **Status:** Draft
