@@ -8,7 +8,21 @@
 
 None. No changes respect to the previous draft version.
 
-## Extents
+# Abstract
+
+The `.xoz` file is divided in blocks of a fixed size. In these blocks
+the data of `strokes`, `images` and other `objects` is stored.
+
+An `object descriptor` then points to one or more blocks which may
+or may not be contiguous indexed by one or more `extents`.
+
+This RFC specifies the `struct extent_t`, how blocks are
+indexed by an `extent`, how the data is stored in the blocks
+and the possible size that the blocks should have.
+
+# Extents
+
+An `extent` defines a contiguous range of blocks:
 
 ```cpp
 struct extent_t {
@@ -53,7 +67,7 @@ The last case with `suballoc = 1` and `smallcnt > 0` is special:
 it turns the `struct extent_t` into an `inline data buffer`
 and no `more` flag exists in that case.
 
-## Extent as Inline Data
+# Extent as Inline Data
 
 The combination `suballoc = 1` and `smallcnt > 0` turns
 the `extent` into a plain array of 2-bytes words
@@ -115,7 +129,7 @@ span more than one `block` of the `stream`.
 
 ![stream_ext_frag](https://github.com/eldipa/xoz/assets/2665522/e3601aa5-6011-4bba-bfc1-b58adef18541)
 
-## Unallocated Extents
+# Unallocated Extents
 
 An `extent` may be marked as `unallocated`. This can be achieved
 setting the `blk_nr` to zero in-place without modifying the
@@ -124,7 +138,7 @@ setting the `blk_nr` to zero in-place without modifying the
 In this way any `struct extent_t` in the `extent array` can be
 unallocated without removing it from the array.
 
-## Empty Extent Array
+# Empty Extent Array
 
 If an `object` does not require any `data blocks` or `inline data`
 may encode an `empty extent array` by setting the **first**
@@ -136,7 +150,7 @@ may encode an `empty extent array` by setting the **first**
 In this way the `struct extent_t` looks like an `inline data`
 of zero bytes, effectively, the `extent array` only occupies 2 bytes.
 
-## Invariants of the `struct extent_t`
+# Invariants of the `struct extent_t`
 
 The `struct extent_t` has two invariants:
 
@@ -144,7 +158,7 @@ The `struct extent_t` has two invariants:
  - the first 2 bytes (`uint16_t`) are always enough to decode the rest
    of the structure and if more `struct extent_t` follows.
 
-## Sub-Block Allocation
+# Sub-Block Allocation
 
 A block may be marked as for sub-allocation: it is split into 16
 parts (or sub-blocks) that can be allocated for different `objects`.
@@ -193,7 +207,7 @@ are used.
 But the trade off between `internal` and `external fragmentation`
 exists.
 
-## Proposed block size and inline data limit
+# Proposed block size and inline data limit
 
 The author proposes a `block size` of 512 or 1024 bytes with
 `sub-block allocation` enabled.
@@ -222,6 +236,19 @@ Simulations show that the overhead ( `descriptors` ) and unused space
 ( `internal` and `external fragmentation` ) is between 10% and 15%.
 
 ![file_overhead_tradeoffs](https://github.com/eldipa/xoz/assets/2665522/fb8695df-523f-4d64-ae03-cfecf87b79f4)
+
+The figure shows on the x-axis the ratio between the estimated `.xoz` file
+and the raw-uncompressed user data (extracted from a `.xopp` file).
+
+Values closer to 1 means zero overhead.
+
+The figure does **not** compare `.xoz` with `.xopp` files.
+
+Different block sizes (`blk_sz`) and
+different inline data limit (with 0 meaning that no-inline was made)
+(`max_inline_allowed`) where tried.
+
+In all the cases, the sub-block allocation was enabled.
 
 <!--
 ![blk_sz_frag](https://github.com/eldipa/xoz/assets/2665522/c419ec5a-8a8a-46ad-ae1b-6ec8913b331f)
