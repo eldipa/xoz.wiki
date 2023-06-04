@@ -1,1 +1,2 @@
  - [RFC Object Specification](https://github.com/eldipa/xoz/wiki/RFC-Object-Spec)
+ - [RFC Block Size and Block Extent Specification](https://github.com/eldipa/xoz/wiki/RFC-Block-Size-Block-Extent-Spec.md)
