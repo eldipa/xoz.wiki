@@ -33,12 +33,12 @@ struct extent_t {
         uint hi_blk_nr  : 10;   // mask 0x03ff
     };
 
-    /* may not be present */
+    /* present if !(suballoc == 1 && inline == 1) */
     uint16_t {
         uint lo_blk_nr  : 16;   // mask 0xffff
     }
 
-    /* may not be present */
+    /* present if smallcnt == 0 */
     uint16_t blk_cnt;
 };
 ```
@@ -51,14 +51,17 @@ may be interpreted:
 
  - `suballoc = 0` and `smallcnt = 0`: `uint16_t blk_cnt` **is** present;
 the `extent` has `blk_cnt` blocks and `blk_nr` is the number of the first.
+The structure's size is 6 bytes.
 
  - `suballoc = 0` and `smallcnt > 0`: `uint16_t blk_cnt` is **not** present;
 the `extent` has `smallcnt` blocks and `blk_nr` is the number of the first.
+The structure's size is 4 bytes.
 
  - `suballoc = 1` and `smallcnt = 0`: `uint16_t blk_cnt` **is** present;
 the `extent` has 1 block only pointed by `blk_nr`. This block is
 subdivided into 16 sub-blocks: `blk_cnt` acts as a `bitmap` that
 indicates which sub-blocks are allocated.
+The structure's size is 6 bytes.
 
 In all the above cases, `more` indicates if another
 `struct extent_t` follows the current.
@@ -99,7 +102,8 @@ Then `raw` is the 2-bytes words array of the given `size`.
 Note that the maximum `inline data` size may be capped by the maximum
 size of the `object descriptor` that has this `extent` (if applies).
 
-The `struct extent_t` still has a size multiple of 2.
+The `struct extent_t` still has a size multiple of 2: `2 + (2 * size)`
+bytes
 
 ### Rationale - Inline Data
 
@@ -137,6 +141,15 @@ setting the `blk_nr` to zero in-place without modifying the
 
 In this way any `struct extent_t` in the `extent array` can be
 unallocated without removing it from the array.
+
+An `inline data` can be `unallocated` too:
+
+ - the `raw` is fulfilled with `unallocated extents` (4 or 6 bytes)
+   and padded with a single `empty extent array` (2 bytes) at the end.
+ - the bits `inline` is set to 0.
+
+The library might reuse the space left by `unallocated extents` to
+allocate new `extents` without requiring a change in the layout.
 
 # Empty Extent Array
 
