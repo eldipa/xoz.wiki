@@ -142,7 +142,7 @@ $\color{teal}{\textsf{prev.len}}$ should be assumed to be zero.
 The $\color{teal}{\textsf{blk}\textunderscore \textsf{nr = 0}}$ is **not** valid block numbers and it is reserved.
 In other words, no extent can point to the block 0.
 
-### Rationale - $\color{teal}{\textsf{near}}$ bit
+### Rationale - `near` bit
 
 With 26 bits long, $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ requires at least 4 bytes.
 
@@ -236,7 +236,7 @@ small.
 
 <!--![stream_ext_frag](https://github.com/eldipa/xoz/assets/2665522/e3601aa5-6011-4bba-bfc1-b58adef18541)-->
 
-# Invariants of the $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$
+# Invariants of the `struct extent_t`
 
 The $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ has some invariants:
 
