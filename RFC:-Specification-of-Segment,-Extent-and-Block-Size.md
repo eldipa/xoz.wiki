@@ -8,15 +8,15 @@
 
 Changed in version 3:
 
- - the array of extents is named a $\color{brown}{\textsf{segment}}$
- - bit $\color{teal}{\textsf{more}}$ removed: the count of extents in the segment must be
+ - the array of extents is named a `segment`
+ - bit `more` removed: the count of extents in the segment must be
    found somewhere else (not specified in this RFC)
- - bit $\color{teal}{\textsf{near}}$ added: if 0, the $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is built as in version 2; if 1,
-   the $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is built as an offset with respect the previous extent in the
+ - bit `near` added: if 0, the `blk_nr` is built as in version 2; if 1,
+   the `blk_nr` is built as an offset with respect the previous extent in the
    segment.
- - $\color{teal}{\textsf{lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ and $\color{teal}{\textsf{hi}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ swapped places
+ - `lo_blk_nr` and `hi_blk_nr` swapped places
  - point to block 0 is reserved.
- - removed $\color{brown}{\textsf{unallocated extents}}$
+ - removed `unallocated extents`
 
 Changed in version 2:
 
@@ -27,24 +27,24 @@ odd number.
 
 # Abstract
 
-The $\color{teal}{\textsf{.xoz}}$ file is divided in blocks of a fixed size. In these blocks
-the data of $\color{brown}{\textsf{strokes}}$, $\color{brown}{\textsf{images}}$ and other $\color{brown}{\textsf{objects}}$ is stored.
+The `.xoz` file is divided in blocks of a fixed size. In these blocks
+the data of `strokes`, `images` and other `objects` is stored.
 
-An $\color{brown}{\textsf{extent}}$ is a sequence of contiguous blocks belonging to the same object.
+An `extent` is a sequence of contiguous blocks belonging to the same object.
 
-A $\color{brown}{\textsf{segment}}$ is a sequence of $\color{brown}{\textsf{extents}}$ belonging to the same object.
+A `segment` is a sequence of `extents` belonging to the same object.
 
-An $\color{brown}{\textsf{object descriptor}}$ then points to one or more blocks which may
-or may not be contiguous indexed by one or more $\color{brown}{\textsf{extents}}$.
+An `object descriptor` then points to one or more blocks which may
+or may not be contiguous indexed by one or more `extents`.
 
-This RFC specifies the $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$, how blocks are
-indexed by an $\color{brown}{\textsf{extent}}$, how they assemble a $\color{brown}{\textsf{segment}}$
-and the possible sizes that the blocks and $\color{brown}{\textsf{extent}}$
+This RFC specifies the `struct extent_t`, how blocks are
+indexed by an `extent`, how they assemble a `segment`
+and the possible sizes that the blocks and `extent`
 should/may have.
 
 # Extents
 
-An $\color{brown}{\textsf{extent}}$ defines a contiguous range of blocks:
+An `extent` defines a contiguous range of blocks:
 
 ```cpp
 struct extent_t {
@@ -68,92 +68,92 @@ struct extent_t {
 };
 ```
 
-$\color{teal}{\textsf{suballoc}}$ and $\color{teal}{\textsf{smallcnt}}$ control how the rest of the fields
+`suballoc` and `smallcnt` control how the rest of the fields
 may be interpreted:
 
- - $\color{teal}{\textsf{suballoc = 0}}$ and $\color{teal}{\textsf{smallcnt = 0}}$: $\color{teal}{\textsf{uint16}\textunderscore \textsf{t blk}\textunderscore \textsf{cnt}}$ **is** present;
-the $\color{brown}{\textsf{extent}}$ has $\color{teal}{\textsf{blk}\textunderscore \textsf{cnt}}$ blocks and $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is the number of the first.
+ - `suballoc = 0` and `smallcnt = 0`: `uint16_t blk_cnt` **is** present;
+the `extent` has `blk_cnt` blocks and `blk_nr` is the number of the first.
 The structure's size is 6 bytes.
 
- - $\color{teal}{\textsf{suballoc = 0}}$ and $\color{teal}{\textsf{smallcnt > 0}}$: $\color{teal}{\textsf{uint16}\textunderscore \textsf{t blk}\textunderscore \textsf{cnt}}$ is **not** present;
-the $\color{brown}{\textsf{extent}}$ has $\color{teal}{\textsf{smallcnt}}$ blocks and $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is the number of the first.
+ - `suballoc = 0` and `smallcnt > 0`: `uint16_t blk_cnt` is **not** present;
+the `extent` has `smallcnt` blocks and `blk_nr` is the number of the first.
 The structure's size is 4 bytes.
 
- - $\color{teal}{\textsf{suballoc = 1}}$ and $\color{teal}{\textsf{smallcnt = 0}}$: $\color{teal}{\textsf{uint16}\textunderscore \textsf{t blk}\textunderscore \textsf{cnt}}$ **is** present;
-the $\color{brown}{\textsf{extent}}$ has 1 block only pointed by $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$. This block is
-subdivided into 16 sub-blocks: $\color{teal}{\textsf{blk}\textunderscore \textsf{cnt}}$ acts as a $\color{brown}{\textsf{bitmap}}$ that
+ - `suballoc = 1` and `smallcnt = 0`: `uint16_t blk_cnt` **is** present;
+the `extent` has 1 block only pointed by `blk_nr`. This block is
+subdivided into 16 sub-blocks: `blk_cnt` acts as a `bitmap` that
 indicates which sub-blocks are allocated.
 The structure's size is 6 bytes.
 
-The case with $\color{teal}{\textsf{suballoc = 1}}$ and $\color{teal}{\textsf{smallcnt > 0}}$ is special:
-it turns the $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ into an $\color{brown}{\textsf{inline data buffer}}$
+The case with `suballoc = 1` and `smallcnt > 0` is special:
+it turns the `struct extent_t` into an `inline data buffer`
 and the extent does **not** point to any block.
 
 In all of other cases, the extent points either to a single block
 or to the first block of the extent.
 
-$\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is this 26 bits block pointer constructed from $\color{teal}{\textsf{lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$
-and, if $\color{teal}{\textsf{near = 0}}$, from $\color{teal}{\textsf{hi}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ as explained below.
+`blk_nr` is this 26 bits block pointer constructed from `lo_blk_nr`
+and, if `near = 0`, from `hi_blk_nr` as explained below.
 
 ## Block number
 
-If $\color{teal}{\textsf{near = 0}}$, the $\color{teal}{\textsf{hi}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ **is** present and the $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ is formed
-by $\color{teal}{\textsf{lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ (10 LSB) and $\color{teal}{\textsf{hi}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ (16 MSB), both as
+If `near = 0`, the `hi_blk_nr` **is** present and the `blk_nr` is formed
+by `lo_blk_nr` (10 LSB) and `hi_blk_nr` (16 MSB), both as
 unsigned numbers.
 
-If $\color{teal}{\textsf{near = 1}}$, the $\color{teal}{\textsf{hi}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ is **not** present and $\color{teal}{\textsf{lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$
-is interpreted as $\color{brown}{\textsf{2-complement signed offset}}$ respect the previous extent
-in the $\color{brown}{\textsf{segment}}$.
+If `near = 1`, the `hi_blk_nr` is **not** present and `lo_blk_nr`
+is interpreted as `2-complement signed offset` respect the previous extent
+in the `segment`.
 
-Let $\color{teal}{\textsf{prev}}$ and $\color{teal}{\textsf{cur}}$ be the previous and current extents
-and let $\color{teal}{\textsf{len}}$ be the length
+Let `prev` and `cur` be the previous and current extents
+and let `len` be the length
 in blocks of the given extent (implicit 1 if the extent is
 suballoc'd).
 
-Then $\color{teal}{\textsf{cur.blk}\textunderscore \textsf{nr}}$ is defined as:
+Then `cur.blk_nr` is defined as:
 
- - if $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr > 0}}$ (strictly positive), the $\color{teal}{\textsf{cur.blk}\textunderscore \textsf{nr}}$ is
-   $\color{teal}{\textsf{prev.blk}\textunderscore \textsf{nr + prev.len + cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr - 1}}$
+ - if `cur.lo_blk_nr > 0` (strictly positive), the `cur.blk_nr` is
+   `prev.blk_nr + prev.len + cur.lo_blk_nr - 1`
 
-   In other words, $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ counts $\color{brown}{\textsf{forward}}$ how many blocks
-   $\color{brown}{\textsf{after the end}}$ of the previous $\color{teal}{\textsf{prev}}$ extent (minus 1)
-   the current $\color{teal}{\textsf{cur}}$ extent $\color{brown}{\textsf{begins}}$ (and $\color{teal}{\textsf{cur.len}}$ blocks follows).
+   In other words, `cur.lo_blk_nr` counts `forward` how many blocks
+   `after the end` of the previous `prev` extent (minus 1)
+   the current `cur` extent `begins` (and `cur.len` blocks follows).
 
-   $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr = 1}}$ means the current extent immediately follows
+   `cur.lo_blk_nr = 1` means the current extent immediately follows
    the previous.
 
- - if $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr < 0}}$ (strictly negative), the $\color{teal}{\textsf{cur.blk}\textunderscore \textsf{nr}}$ is
-   $\color{teal}{\textsf{prev.blk}\textunderscore \textsf{nr + cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr - cur.len + 1}}$
+ - if `cur.lo_blk_nr < 0` (strictly negative), the `cur.blk_nr` is
+   `prev.blk_nr + cur.lo_blk_nr - cur.len + 1`
 
-   In other words, $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ counts $\color{brown}{\textsf{backward}}$ how many blocks
-   $\color{brown}{\textsf{from the begin}}$ of the previous $\color{teal}{\textsf{prev}}$ extent the current $\color{teal}{\textsf{cur}}$
-   extents $\color{brown}{\textsf{ends}}$ (and $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr - cur.len}}$ marks the begin).
+   In other words, `cur.lo_blk_nr` counts `backward` how many blocks
+   `from the begin` of the previous `prev` extent the current `cur`
+   extents `ends` (and `cur.lo_blk_nr - cur.len` marks the begin).
 
-   $\color{teal}{\textsf{cur.lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr = -1}}$ means the current extent immediately precedes
+   `cur.lo_blk_nr = -1` means the current extent immediately precedes
    the previous.
 
-In either case computing $\color{teal}{\textsf{cur.blk}\textunderscore \textsf{nr}}$ must not wraparound, neither overflow
+In either case computing `cur.blk_nr` must not wraparound, neither overflow
 nor underflow. If such happen it should be considered a corruption or
 a bad state.
 
-If the current extent is the first in the segment, $\color{teal}{\textsf{prev.blk}\textunderscore \textsf{nr}}$ and
-$\color{teal}{\textsf{prev.len}}$ should be assumed to be zero.
+If the current extent is the first in the segment, `prev.blk_nr` and
+`prev.len` should be assumed to be zero.
 
-The $\color{teal}{\textsf{blk}\textunderscore \textsf{nr = 0}}$ is **not** valid block numbers and it is reserved.
+The `blk_nr = 0` is **not** valid block numbers and it is reserved.
 In other words, no extent can point to the block 0.
 
 ### Rationale - `near` bit
 
-With 26 bits long, $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ requires at least 4 bytes.
+With 26 bits long, `blk_nr` requires at least 4 bytes.
 
 But most of the extents are close each other to improve locality so it
-is expected to find extents with very similar $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$.
+is expected to find extents with very similar `blk_nr`.
 
-Encoding a $\color{brown}{\textsf{relative}}$ $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ for extents that are $\color{brown}{\textsf{near}}$ each other
+Encoding a `relative` `blk_nr` for extents that are `near` each other
 should require less bits.
 
 Taking into a count the direction (forward / backward), the 10 bits
-$\color{brown}{\textsf{signed}}$ number $\color{teal}{\textsf{lo}\textunderscore \textsf{blk}\textunderscore \textsf{nr}}$ allows to encode $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ within
+`signed` number `lo_blk_nr` allows to encode `blk_nr` within
 the range of +/- 2^9 = 512 blocks using only 2 bytes.
 
 The expected most common case is of an object which data size is
@@ -163,21 +163,21 @@ In this scenario 2 extents (at least) will be allocated: the first to
 store an integer number of blocks, the second to point to a single block
 for suballocation.
 
-Without the $\color{teal}{\textsf{near}}$ bit, the second extent would require 6 bytes. But if
-the block for suballocation is near, with $\color{teal}{\textsf{near = 1}}$ it would require 4
+Without the `near` bit, the second extent would require 6 bytes. But if
+the block for suballocation is near, with `near = 1` it would require 4
 bytes.
 
 
 # Extent as Inline Data
 
-The combination $\color{teal}{\textsf{suballoc = 1}}$ and $\color{teal}{\textsf{smallcnt > 0}}$ turns
-the $\color{brown}{\textsf{extent}}$ into a plain array of 2-bytes words
-for $\color{brown}{\textsf{inline data}}$.
+The combination `suballoc = 1` and `smallcnt > 0` turns
+the `extent` into a plain array of 2-bytes words
+for `inline data`.
 
-This applies **only** to the **last** $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ of the
-$\color{brown}{\textsf{segment}}$.
+This applies **only** to the **last** `struct extent_t` of the
+`segment`.
 
-The $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ can then be seen as:
+The `struct extent_t` can then be seen as:
 
 ```cpp
 struct extent_t /* inline data mode */ {
@@ -192,113 +192,113 @@ struct extent_t /* inline data mode */ {
 };
 ```
 
-The bits $\color{teal}{\textsf{suballoc}}$ and $\color{teal}{\textsf{inline}}$ **must** be set to 1 ($\color{teal}{\textsf{inline}}$ set to 1
-ensures that $\color{teal}{\textsf{smallcnt > 0}}$).
+The bits `suballoc` and `inline` **must** be set to 1 (`inline` set to 1
+ensures that `smallcnt > 0`).
 
-$\color{teal}{\textsf{size}}$ is the count of bytes of user data inline'd which may be zero.
+`size` is the count of bytes of user data inline'd which may be zero.
 
-If $\color{teal}{\textsf{size}}$ is an even number (including zero), $\color{teal}{\textsf{raw}}$ has $\color{teal}{\textsf{size}}$ bytes;
-of $\color{teal}{\textsf{size}}$ is an odd number, $\color{teal}{\textsf{raw}}$ has $\color{teal}{\textsf{size - 1}}$ bytes.
+If `size` is an even number (including zero), `raw` has `size` bytes;
+of `size` is an odd number, `raw` has `size - 1` bytes.
 
-In both cases, the byte $\color{teal}{\textsf{end}}$ contains the $\color{brown}{\textsf{last byte}}$
-of the user data and $\color{teal}{\textsf{raw}}$ the rest (with $\color{teal}{\textsf{raw[0]}}$ being the first byte
+In both cases, the byte `end` contains the `last byte`
+of the user data and `raw` the rest (with `raw[0]` being the first byte
 of the user data).
 
-If $\color{teal}{\textsf{size}}$ is zero, $\color{teal}{\textsf{raw}}$ is empty (zero bytes length) and
-the value of $\color{teal}{\textsf{last}}$ is zero.
+If `size` is zero, `raw` is empty (zero bytes length) and
+the value of `last` is zero.
 
-These rules guarantees that the size of $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ is
+These rules guarantees that the size of `struct extent_t` is
 always a multiple of 2:
 
- - $\color{teal}{\textsf{2 + size}}$ bytes if $\color{teal}{\textsf{size}}$ is even
- - $\color{teal}{\textsf{2 + size - 1}}$ bytes if $\color{teal}{\textsf{size}}$ is odd
+ - `2 + size` bytes if `size` is even
+ - `2 + size - 1` bytes if `size` is odd
 
-Note that the maximum $\color{brown}{\textsf{inline data}}$ size may be capped by the maximum
-size of the $\color{brown}{\textsf{object descriptor}}$ that has this $\color{brown}{\textsf{extent}}$ (if applies).
+Note that the maximum `inline data` size may be capped by the maximum
+size of the `object descriptor` that has this `extent` (if applies).
 
 ### Rationale - Inline Data
 
-Small $\color{brown}{\textsf{strokes}}$ and $\color{brown}{\textsf{texts}}$ require little space and even
+Small `strokes` and `texts` require little space and even
 a single full block is too much.
 
-Allowing to store the data within the $\color{brown}{\textsf{object descriptor}}$
+Allowing to store the data within the `object descriptor`
 should reduce the internal fragmentation.
 
-Because $\color{brown}{\textsf{descriptors}}$ mostly live in $\color{brown}{\textsf{streams}}$ and these
+Because `descriptors` mostly live in `streams` and these
 are mostly append-only, it is not expected to be copying/moving
 the descriptors frequently so storing a lot of data should
 not introduce a significant performance problem.
 
-The maximum size of the $\color{brown}{\textsf{inline data}}$ is 64 bytes but it is expected
+The maximum size of the `inline data` is 64 bytes but it is expected
 to keep much less and larger data should be stored in
-a fully dedicated $\color{brown}{\textsf{data block}}$ to keep the $\color{brown}{\textsf{object descriptor}}$
+a fully dedicated `data block` to keep the `object descriptor`
 small.
 
 <!--![stream_ext_frag](https://github.com/eldipa/xoz/assets/2665522/e3601aa5-6011-4bba-bfc1-b58adef18541)-->
 
 # Invariants of the `struct extent_t`
 
-The $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ has some invariants:
+The `struct extent_t` has some invariants:
 
  - it has always a size multiple of 2:
-    - if it is not $\color{brown}{\textsf{inline data}}$ then its size can be 2, 4 or 6 bytes
+    - if it is not `inline data` then its size can be 2, 4 or 6 bytes
     - otherwise its size is 2, 4 or any multiple of 2.
- - the first 2 bytes ($\color{teal}{\textsf{uint16}\textunderscore \textsf{t}}$) are always enough to decode the rest
+ - the first 2 bytes (`uint16_t`) are always enough to decode the rest
    of the structure.
- - $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ are 26 bits long.
+ - `blk_nr` are 26 bits long.
 
 # Sub-Block Allocation
 
 A block may be marked as for sub-allocation: it is split into 16
-parts (or sub-blocks) that can be allocated for different $\color{brown}{\textsf{objects}}$.
+parts (or sub-blocks) that can be allocated for different `objects`.
 
-An $\color{teal}{\textsf{struct extent}\textunderscore \textsf{t}}$ may have $\color{teal}{\textsf{suballoc = 1}}$ and $\color{teal}{\textsf{smallcnt = 0}}$
-to indicate that its $\color{teal}{\textsf{blk}\textunderscore \textsf{nr}}$ points to a block for sub-allocation.
+An `struct extent_t` may have `suballoc = 1` and `smallcnt = 0`
+to indicate that its `blk_nr` points to a block for sub-allocation.
 
-The $\color{teal}{\textsf{uint16}\textunderscore \textsf{t blk}\textunderscore \textsf{cnt}}$ acts as a $\color{brown}{\textsf{bitmap}}$ that
-indicates which sub-blocks are allocated for the $\color{brown}{\textsf{extent}}$.
+The `uint16_t blk_cnt` acts as a `bitmap` that
+indicates which sub-blocks are allocated for the `extent`.
 
 ### Rationale - Sub-Block Allocation
 
-The $\color{brown}{\textsf{objects}}$ are not expected to have a size multiple of
+The `objects` are not expected to have a size multiple of
 the block size so the last allocated block will certainly
-have unused space ( $\color{brown}{\textsf{internal fragmentation}}$ ).
+have unused space ( `internal fragmentation` ).
 
-There will be $\color{brown}{\textsf{half block size}}$ per object on average.
+There will be `half block size` per object on average.
 
 Using small block sizes (~256 bytes) reduce the
-$\color{brown}{\textsf{internal fragmentation}}$ but require larger
-extents to index large data like $\color{brown}{\textsf{images}}$ and $\color{brown}{\textsf{fonts}}$ (~1mb).
+`internal fragmentation` but require larger
+extents to index large data like `images` and `fonts` (~1mb).
 
 To keep using large block sizes (~1kb), the last part
 of the data should be stored **not** in a
-$\color{brown}{\textsf{fully dedicated block}}$ but instead in a **shared** one.
+`fully dedicated block` but instead in a **shared** one.
 
 Hence the idea of divide a block into 16 sub-blocks
 that can be allocated independently.
 
 ![subblk_share](https://github.com/eldipa/xoz/assets/2665522/a149d909-b5e7-422f-b50d-2f6dade66a7c)
 
-The internal fragmentation will $\color{brown}{\textsf{half of sub-block size}}$
+The internal fragmentation will `half of sub-block size`
 per object on average.
 
 The shared/divided block may still have more unused space
-in the form of unallocated sub-blocks ( $\color{brown}{\textsf{external fragmentation}}$ )
+in the form of unallocated sub-blocks ( `external fragmentation` )
 
 ![subblk_frag](https://github.com/eldipa/xoz/assets/2665522/74c2b137-b5a9-4cf9-a590-fcb9d7292688)
 
-With more objects stored in a $\color{teal}{\textsf{.xoz}}$,
-the author expects the $\color{brown}{\textsf{external fragmentation}}$
-due $\color{brown}{\textsf{sub-block allocation}}$ is much lesser
-that the $\color{brown}{\textsf{internal fragmentation}}$ when only full blocks
+With more objects stored in a `.xoz`,
+the author expects the `external fragmentation`
+due `sub-block allocation` is much lesser
+that the `internal fragmentation` when only full blocks
 are used.
 
-But the trade off between $\color{brown}{\textsf{internal}}$ and $\color{brown}{\textsf{external fragmentation}}$
+But the trade off between `internal` and `external fragmentation`
 exists.
 
 # Segment
 
-A $\color{brown}{\textsf{segment}}$ is an ordered sequence of $\color{brown}{\textsf{extents}}$ belonging to the same
+A `segment` is an ordered sequence of `extents` belonging to the same
 object.
 
 ```cpp
@@ -307,72 +307,72 @@ struct segment_t {
 }
 ```
 
-The count of $\color{brown}{\textsf{extents}}$ is specified somewhere else and it can be zero
-( $\color{brown}{\textsf{empty segment}}$ ).
+The count of `extents` is specified somewhere else and it can be zero
+( `empty segment` ).
 
-If for some reason the $\color{brown}{\textsf{segment}}$ cannot be empty but
-there is not block allocated, then the $\color{brown}{\textsf{segment}}$ should
-have a single $\color{brown}{\textsf{inline data}}$ with $\color{teal}{\textsf{size}}$ and $\color{teal}{\textsf{end}}$ set
+If for some reason the `segment` cannot be empty but
+there is not block allocated, then the `segment` should
+have a single `inline data` with `size` and `end` set
 to 0.
 
-This effectively makes the $\color{brown}{\textsf{segment}}$ "no" empty.
+This effectively makes the `segment` "no" empty.
 
-If the length of the $\color{brown}{\textsf{segment}}$ cannot be specified somewhere else,
-an $\color{brown}{\textsf{inline data}}$ with $\color{teal}{\textsf{size}}$ and $\color{teal}{\textsf{end}}$ set to 0 can be used
+If the length of the `segment` cannot be specified somewhere else,
+an `inline data` with `size` and `end` set to 0 can be used
 as end-of-segment marker as an inline is always the last element
-of a $\color{brown}{\textsf{segment}}$.
+of a `segment`.
 
 # Proposed block size and inline data limit
 
-The author proposes a $\color{brown}{\textsf{block size}}$ of 512 or 1024 bytes with
-$\color{brown}{\textsf{sub-block allocation}}$ enabled.
+The author proposes a `block size` of 512 or 1024 bytes with
+`sub-block allocation` enabled.
 
 With 512 bytes blocks:
 
- - an single $\color{brown}{\textsf{extent}}$ can then describe $\color{brown}{\textsf{objects}}$ of size 8KB
-   (using $\color{teal}{\textsf{smallcnt}}$ - 4 bits) and 32MB (using $\color{teal}{\textsf{blk}\textunderscore \textsf{cnt}}$ - 16 bits).
- - a single $\color{brown}{\textsf{sub-block}}$ (1/16 th of a block) can store up to 32 bytes.
- - the $\color{teal}{\textsf{.xoz}}$ has a theoretical limit of 2^26 = 64M blocks, $\color{brown}{\textsf{32GB in total}}$.
+ - an single `extent` can then describe `objects` of size 8KB
+   (using `smallcnt` - 4 bits) and 32MB (using `blk_cnt` - 16 bits).
+ - a single `sub-block` (1/16 th of a block) can store up to 32 bytes.
+ - the `.xoz` has a theoretical limit of 2^26 = 64M blocks, `32GB in total`.
 
 With 1024 bytes blocks:
 
- - an single $\color{brown}{\textsf{extent}}$ can then describe $\color{brown}{\textsf{objects}}$ of size 16KB
-   (using $\color{teal}{\textsf{smallcnt}}$ - 4 bits) and 64MB (using $\color{teal}{\textsf{blk}\textunderscore \textsf{cnt}}$ - 16 bits).
- - a single $\color{brown}{\textsf{sub-block}}$ (1/16 th of a block) can store up to 64 bytes.
- - the $\color{teal}{\textsf{.xoz}}$ has a theoretical limit of 2^26 = 64M blocks, $\color{brown}{\textsf{64GB in total}}$.
+ - an single `extent` can then describe `objects` of size 16KB
+   (using `smallcnt` - 4 bits) and 64MB (using `blk_cnt` - 16 bits).
+ - a single `sub-block` (1/16 th of a block) can store up to 64 bytes.
+ - the `.xoz` has a theoretical limit of 2^26 = 64M blocks, `64GB in total`.
 
 It is expected that most of the objects' data can be stored in two
-$\color{brown}{\textsf{extents}}$: one for storing a integer number of blocks, the other storing
+`extents`: one for storing a integer number of blocks, the other storing
 the fractional part in an extent for suballocation.
 
-The (soft) limit for the $\color{brown}{\textsf{inline data}}$ is between 32 and 64 bytes.
+The (soft) limit for the `inline data` is between 32 and 64 bytes.
 Probably a limit larger than the 1/16 th of a block is not worth.
 The author does not have a strong opinion on this.
 
-The author proposes these numbers ( $\color{brown}{\textsf{block size}}$ and
-$\color{brown}{\textsf{inline data limit}}$ ) based on some simulation and statistics obtained
-from real $\color{teal}{\textsf{.xopp}}$ files.
+The author proposes these numbers ( `block size` and
+`inline data limit` ) based on some simulation and statistics obtained
+from real `.xopp` files.
 
-The simulation shows that the overhead ( $\color{brown}{\textsf{descriptors}}$ ), unused space
-( $\color{brown}{\textsf{internal}}$ and $\color{brown}{\textsf{external fragmentation}}$ ) is between 10% and 15%
+The simulation shows that the overhead ( `descriptors` ), unused space
+( `internal` and `external fragmentation` ) is between 10% and 15%
 and objects inlined are between 1% and 5%.
 
 Note: The simulation was made for the version 1 of this RFC where the limit
-size of the $\color{brown}{\textsf{inline data}}$ was 512 bytes. Version 2 reduced this to 64
+size of the `inline data` was 512 bytes. Version 2 reduced this to 64
 bytes.
 
 ![file_overhead_tradeoffs](https://github.com/eldipa/xoz/assets/2665522/fb8695df-523f-4d64-ae03-cfecf87b79f4)
 
-The figure shows on the x-axis the ratio between the estimated $\color{teal}{\textsf{.xoz}}$ file
-and the raw-uncompressed user data (extracted from a $\color{teal}{\textsf{.xopp}}$ file).
+The figure shows on the x-axis the ratio between the estimated `.xoz` file
+and the raw-uncompressed user data (extracted from a `.xopp` file).
 
 Values closer to 1 means zero overhead.
 
-The figure does **not** compare $\color{teal}{\textsf{.xoz}}$ with $\color{teal}{\textsf{.xopp}}$ files.
+The figure does **not** compare `.xoz` with `.xopp` files.
 
-Different block sizes ($\color{teal}{\textsf{blk}\textunderscore \textsf{sz}}$) and
+Different block sizes (`blk_sz`) and
 different inline data limit (with 0 meaning that no-inline was made)
-($\color{teal}{\textsf{max}\textunderscore \textsf{inline}\textunderscore \textsf{allowed}}$) where tried.
+(`max_inline_allowed`) where tried.
 
 In all the cases, the sub-block allocation was enabled.
 
@@ -381,13 +381,13 @@ In all the cases, the sub-block allocation was enabled.
 The figure shows on the x-axis the ratio between the inlined objects
 and total count of objects.
 
-For the simulation, objects smaller than the $\color{teal}{\textsf{max}\textunderscore \textsf{inline}\textunderscore \textsf{allowed}}$ were
+For the simulation, objects smaller than the `max_inline_allowed` were
 fully inlined, while objects larger were not inlined.
 
 The figure shows that only a small fraction of objects can be inlined
-for $\color{brown}{\textsf{inline data limit}}$ of 32 and 64 bytes. Larger limits allow
+for `inline data limit` of 32 and 64 bytes. Larger limits allow
 more objects to be inlined but the first figure shows that this
-generates more fragmentation and larger $\color{teal}{\textsf{.xoz}}$ files in general.
+generates more fragmentation and larger `.xoz` files in general.
 <!--
 ![blk_sz_frag](https://github.com/eldipa/xoz/assets/2665522/c419ec5a-8a8a-46ad-ae1b-6ec8913b331f)
 -->
